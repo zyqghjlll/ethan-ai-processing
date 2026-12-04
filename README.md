@@ -1,5 +1,34 @@
 # ethan-ai-processing
 
+## Local record storage through MCP
+
+Install `requirements-mcp.txt` in the project's virtual environment. Register
+`record_mcp.py` as a local stdio server in Codex, using absolute paths to the
+virtual environment's Python interpreter and the script:
+
+```sh
+codex mcp add ethan-records -- /absolute/path/to/.venv/bin/python /absolute/path/to/record_mcp.py
+```
+
+In a new Codex chat, ask it to call `ethan-records`'s `save_record` tool with a
+sample entry. It accepts `source_name`, `user_token` (a mock user identifier),
+`timestamp` (ISO 8601 with a time zone), and `content_json` (a JSON object
+encoded as a string). You can use this body:
+
+```json
+{
+  "original_text": "I has an idea.",
+  "revised_text": "I have an idea.",
+  "improvement_notes": "Use have with I.",
+  "response_text": "Tell me about your idea."
+}
+```
+
+The tool returns `record_id` after committing the write. Calling it again with
+the same arguments returns the same ID. The service stores the reply separately
+under that ID. Set `ENGLISH_PRACTICE_DB_PATH` in the server environment to choose
+the SQLite file. The default is `~/.ethan-ai-processing/english-practice.sqlite3`.
+
 ## Standalone LiteLLM + Groq example
 
 This example sends a sample message to Groq through LiteLLM and prints the
