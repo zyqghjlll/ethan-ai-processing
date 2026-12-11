@@ -66,3 +66,22 @@ Never put real keys in `.env.example` or commit them.
 See the [LiteLLM Groq documentation](https://docs.litellm.ai/docs/providers/groq)
 for provider configuration. `requirements-example.txt` installs only dependencies
 for this standalone example; it does not install the existing FastAPI application.
+
+### Saving from a restricted workspace
+
+The English First Dialogue helper delegates to `record_client.py`. The client
+preserves MCP service error details and returns a nonzero exit status on failure.
+Run it with the project's Python interpreter and pass the entry JSON on stdin.
+
+If saving reports `attempt to write a readonly database`, grant the execution
+session write access to the database **directory**, including SQLite journal
+files. Being able to read the database or begin a transaction does not prove an
+insert can succeed. Alternatively, explicitly set `ENGLISH_PRACTICE_DB_PATH` to
+a writable location; this selects a separate database and does not migrate old
+records. The client never silently falls back to a different database.
+
+Retry with the original timestamp and payload after resolving access. Identical
+retries return the existing ID; different content with the same identity is
+rejected. Use the actual message timestamp rather than an invented fixed time.
+
+Run regression tests with `python -m unittest discover -s tests -v`.
